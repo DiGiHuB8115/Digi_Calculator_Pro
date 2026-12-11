@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- Full-Screen PWA & Home Screen App Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DiGi Calculator Pro">
+  <meta name="theme-color" content="#141414">
+  <title>DiGi Calculator Pro v2.5</title>
+
+  <!-- High-Definition App Icons & Manifest -->
+  <link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="1024x1024" href="icon-1024.png">
+  <link rel="manifest" href="manifest.json">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-outer: #090b10;
+      --calc-body: linear-gradient(145deg, #232323, #141414);
+      --gold-frame: linear-gradient(135deg, #e6c677, #b38b36, #f3dc9b, #997324);
+      --gold-plate: linear-gradient(135deg, #dfc073, #b58d38);
+      --lcd-bg: #a3b19b;
+      --lcd-text: #182015;
+      --btn-dark: linear-gradient(180deg, #323232, #1c1c1c);
+      --btn-gold: linear-gradient(180deg, #d7b86a, #9e792b);
+      --btn-red: linear-gradient(180deg, #b8332a, #7d1d17);
+      --btn-amber: linear-gradient(180deg, #d99b26, #9c6b11);
+      --btn-blue: linear-gradient(180deg, #275b8c, #173a5c);
+      --btn-green: linear-gradient(180deg, #227853, #134d34);
+      --panel-bg: rgba(18, 22, 30, 0.96);
+      --text-light: #f1f5f9;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-mode {
+      --bg-outer: #d7dee8;
+      --calc-body: linear-gradient(145deg, #e5e7eb, #cbd5e1);
+      --panel-bg: rgba(255, 255, 255, 0.96);
+      --text-light: #0f172a;
+      --border-subtle: rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: var(--bg-outer);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .workspace {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Fullscreen on Mobile, Compact ~3x5.5 in (335x620px) on Desktop */
+    .calc-shell {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: var(--gold-frame);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .calc-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--calc-body);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .calc-shell {
+        width: 335px;
+        height: 620px;
+        max-height: 94vh;
+        border-radius: 26px;
+        box-shadow: 0 24px 55px rgba(0, 0, 0, 0.8), 0 0 25px rgba(230, 198, 119, 0.18);
+      }
+      .calc-inner {
+        border-radius: 22px;
+        padding: 12px;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .gold-badge {
+      background: var(--gold-plate);
+      color: #1b1507;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      letter-spacing: 0.3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 5px rgba(0,0,0,0.5);
+      border: 1px solid #8a6820;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: #e6c677;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.92);
+    }
+
+    .solar-panel {
+      width: 78px;
+      height: 28px;
+      background: linear-gradient(180deg, #2b1d19, #1c120f);
+      border-radius: 6px;
+      border: 1.5px solid #4a4a4a;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .solar-cell {
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    .solar-cell:last-child { border-right: none; }
+
+    .lcd-bezel {
+      background: #111;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1.5px solid #474747;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
+      flex-shrink: 0;
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #2c3827;
+    }
+
+    .lcd-expr {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #253020;
+      text-align: right;
+      white-space: nowrap;
+      overflow-x: auto;
+      min-height: 20px;
+    }
+
+    .lcd-expr::-webkit-scrollbar { height: 0; }
+
+    .lcd-main {
+      font-family: 'Orbitron', monospace;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--lcd-text);
+      text-align: right;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .lcd-main::-webkit-scrollbar { height: 0; }
+
+    .indian-words-bar {
+      background: #141414;
+      border: 1px solid #3a3a3a;
+      border-radius: 6px;
+      padding: 5px 8px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #e6c677;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 7px;
+      min-height: 0;
+    }
+
+    .key {
+      border: none;
+      border-radius: 9px;
+      background: var(--btn-dark);
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0a0a0a, inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      position: relative;
+    }
+
+    .key:active, .key.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a0a0a, inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .key-ac { background: var(--btn-red); box-shadow: 0 4px 0 #450d0a, inset 0 1px 0 rgba(255,255,255,0.25); font-size: 15px; }
+    .key-del { background: var(--btn-amber); box-shadow: 0 4px 0 #573a06, inset 0 1px 0 rgba(255,255,255,0.25); font-size: 14px; }
+    .key-mem { background: var(--btn-blue); box-shadow: 0 4px 0 #0c2136, inset 0 1px 0 rgba(255,255,255,0.25); font-size: 15px; }
+    .key-op { font-size: 20px; color: #e6c677; }
+    .key-step { background: var(--btn-gold); color: #1a1406; box-shadow: 0 4px 0 #594212, inset 0 1px 0 rgba(255,255,255,0.45); font-size: 15px; }
+    .key-print {
+      grid-column: span 3;
+      background: var(--btn-blue);
+      box-shadow: 0 4px 0 #0c2136, inset 0 1px 0 rgba(255,255,255,0.25);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      gap: 6px;
+    }
+    .key-eq {
+      background: var(--btn-green);
+      box-shadow: 0 4px 0 #092b1c, inset 0 1px 0 rgba(255,255,255,0.25);
+      font-size: 22px;
+    }
+
+    .bill-drawer {
+      position: fixed;
+      inset: 0;
+      background: var(--panel-bg);
+      color: var(--text-light);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    .bill-drawer.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .bill-drawer {
+        position: relative;
+        inset: auto;
+        width: 310px;
+        height: 620px;
+        max-height: 94vh;
+        margin-left: 14px;
+        border-radius: 24px;
+        border: 1.5px solid var(--border-subtle);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        padding: 16px;
+      }
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-light);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #00a8ff;
+      color: #fff;
+      border-color: #00a8ff;
+    }
+
+    .tape-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .tape-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .notepad-area {
+      flex: 1;
+      width: 100%;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--text-light);
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      display: none;
+      user-select: text;
+    }
+
+    .drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .action-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-wa { background: #00cc66; }
+    .btn-clear { background: #ef4444; }
+  </style>
+</head>
+<body>
+
+<div class="workspace">
+  <div class="calc-shell">
+    <div class="calc-inner">
+      <div class="top-bar">
+        <div class="gold-badge">DIGI CALCULATOR<br>PRO v2.5</div>
+        <div class="mini-controls">
+          <button class="ctrl-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
+          <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()" title="Theme">☀️</button>
+        </div>
+        <div class="solar-panel" title="Solar Power">
+          <div class="solar-cell"></div>
+          <div class="solar-cell"></div>
+          <div class="solar-cell"></div>
+          <div class="solar-cell"></div>
+        </div>
+      </div>
+
+      <div class="lcd-bezel">
+        <div class="lcd-screen">
+          <div class="lcd-status-row">
+            <span id="memIndicator"></span>
+            <span id="stepIndicator">STEP 0</span>
+          </div>
+          <div class="lcd-expr" id="lcdExpr"></div>
+          <div class="lcd-main" id="lcdMain">0</div>
+        </div>
+      </div>
+
+      <div class="indian-words-bar" id="indianWords">LIVE INDIAN WORDS: ZERO RUPEES</div>
+
+      <div class="keypad">
+        <button class="key key-ac" data-key="Escape" onclick="clearAll()">AC</button>
+        <button class="key key-del" data-key="Backspace" onclick="backspace()">DEL</button>
+        <button class="key key-mem" onclick="memoryCycle()">M</button>
+        <button class="key key-op" data-key="/" onclick="inputOp('/')">÷</button>
+
+        <button class="key" data-key="7" onclick="inputDigit('7')">7</button>
+        <button class="key" data-key="8" onclick="inputDigit('8')">8</button>
+        <button class="key" data-key="9" onclick="inputDigit('9')">9</button>
+        <button class="key key-op" data-key="*" onclick="inputOp('*')">×</button>
+
+        <button class="key" data-key="4" onclick="inputDigit('4')">4</button>
+        <button class="key" data-key="5" onclick="inputDigit('5')">5</button>
+        <button class="key" data-key="6" onclick="inputDigit('6')">6</button>
+        <button class="key key-op" data-key="-" onclick="inputOp('-')">−</button>
+
+        <button class="key" data-key="1" onclick="inputDigit('1')">1</button>
+        <button class="key" data-key="2" onclick="inputDigit('2')">2</button>
+        <button class="key" data-key="3" onclick="inputDigit('3')">3</button>
+        <button class="key key-op" data-key="+" onclick="inputOp('+')">+</button>
+
+        <button class="key key-step" onclick="stepNav(-1)" title="Previous Entry">◀</button>
+        <button class="key key-step" onclick="stepNav(1)" title="Next Entry">▶</button>
+        <button class="key" data-key="0" onclick="inputDigit('0')">0</button>
+        <button class="key" data-key="." onclick="inputDot()">.</button>
+
+        <button class="key key-print" onclick="toggleDrawer()">PRINT / BILL 🖨️</button>
+        <button class="key key-eq" data-key="Enter" onclick="calculate()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="bill-drawer" id="billDrawer">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="tab-btn active" id="tabBill" onclick="switchTab('bill')">Bill Tape</button>
+        <button class="tab-btn" id="tabNote" onclick="switchTab('note')">Notepad</button>
+      </div>
+      <button class="ctrl-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+
+    <div class="tape-list" id="tapeList">
+      <div style="opacity:0.6; text-align:center; margin-top:20px;">No calculations yet</div>
+    </div>
+
+    <textarea class="notepad-area" id="notepadArea" placeholder="Type quick notes, customer names, or bill details here..."></textarea>
+
+    <div class="drawer-actions">
+      <button class="action-btn btn-wa" onclick="shareWhatsApp()">Share WhatsApp</button>
+      <button class="action-btn btn-clear" onclick="clearTape()">Clear Tape</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  function enterFullScreen() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      enterFullScreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }
+
+  document.addEventListener('touchstart', () => {
+    if (window.innerWidth < 600) enterFullScreen();
+  }, { once: true });
+
+  function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('themeBtn').textContent =
+      document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+  }
+
+  let currentInput = '0';
+  let tokens = [];
+  let entrySteps = [];
+  let stepIndex = -1;
+  let memoryVal = 0;
+  let billHistory = [];
+  let justEvaluated = false;
+
+  const lcdMain = document.getElementById('lcdMain');
+  const lcdExpr = document.getElementById('lcdExpr');
+  const indianWords = document.getElementById('indianWords');
+  const stepIndicator = document.getElementById('stepIndicator');
+  const memIndicator = document.getElementById('memIndicator');
+
+  function formatIndianNumber(numStr) {
+    if (numStr === 'Error' || numStr === 'Infinity' || numStr === 'NaN') return 'Error';
+    const parts = numStr.split('.');
+    let intPart = parts[0];
+    const isNeg = intPart.startsWith('-');
+    if (isNeg) intPart = intPart.slice(1);
+    if (intPart.length > 3) {
+      const last3 = intPart.slice(-3);
+      const rest = intPart.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+      intPart = rest + ',' + last3;
+    }
+    return (isNeg ? '-' : '') + intPart + (parts.length > 1 ? '.' + parts[1] : '');
+  }
+
+  function numberToIndianWords(num) {
+    const n = Math.floor(Math.abs(Number(num)));
+    if (isNaN(n)) return 'INVALID';
+    if (n === 0) return 'ZERO RUPEES';
+    if (n > 99999999999) return 'AMOUNT TOO LARGE';
+
+    const ones = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE',
+      'TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN'];
+    const tens = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY', 'SIXTY', 'SEVENTY', 'EIGHTY', 'NINETY'];
+
+    function twoDigits(num2) {
+      if (num2 < 20) return ones[num2];
+      return tens[Math.floor(num2 / 10)] + (num2 % 10 ? ' ' + ones[num2 % 10] : '');
+    }
+
+    function threeDigits(num3) {
+      const h = Math.floor(num3 / 100);
+      const r = num3 % 100;
+      return (h ? ones[h] + ' HUNDRED' + (r ? ' ' : '') : '') + (r ? twoDigits(r) : '');
+    }
+
+    let words = '';
+    const crore = Math.floor(n / 10000000);
+    const lakh = Math.floor((n % 10000000) / 100000);
+    const thousand = Math.floor((n % 100000) / 1000);
+    const remainder = n % 1000;
+
+    if (crore) words += threeDigits(crore) + ' CRORE ';
+    if (lakh) words += twoDigits(lakh) + ' LAKH ';
+    if (thousand) words += twoDigits(thousand) + ' THOUSAND ';
+    if (remainder) words += threeDigits(remainder);
+
+    return (Number(num) < 0 ? 'MINUS ' : '') + words.trim() + ' RUPEES';
+  }
+
+  function updateDisplay() {
+    lcdMain.textContent = formatIndianNumber(currentInput);
+    const exprText = tokens.map(t => t === '*' ? '×' : t === '/' ? '÷' : t === '-' ? '−' : t).join(' ');
+    lcdExpr.textContent = exprText;
+    indianWords.textContent = 'LIVE INDIAN WORDS: ' + numberToIndianWords(currentInput);
+    stepIndicator.textContent = entrySteps.length ? `STEP ${stepIndex + 1}/${entrySteps.length}` : 'STEP 0';
+    memIndicator.textContent = memoryVal !== 0 ? `M: ${formatIndianNumber(String(memoryVal))}` : '';
+  }
+
+  function inputDigit(d) {
+    if (justEvaluated) {
+      tokens = [];
+      currentInput = d;
+      justEvaluated = false;
+    } else if (currentInput === '0') {
+      currentInput = d;
+    } else if (currentInput.length < 14) {
+      currentInput += d;
+    }
+    updateDisplay();
+  }
+
+  function inputDot() {
+    if (justEvaluated) {
+      tokens = [];
+      currentInput = '0.';
+      justEvaluated = false;
+    } else if (!currentInput.includes('.')) {
+      currentInput += '.';
+    }
+    updateDisplay();
+  }
+
+  function backspace() {
+    if (justEvaluated) return;
+    if (currentInput.length > 1) {
+      currentInput = currentInput.slice(0, -1);
+    } else {
+      currentInput = '0';
+    }
+    updateDisplay();
+  }
+
+  function inputOp(op) {
+    if (justEvaluated) {
+      tokens = [currentInput, op];
+      justEvaluated = false;
+    } else {
+      entrySteps.push(currentInput);
+      stepIndex = entrySteps.length - 1;
+      tokens.push(currentInput, op);
+    }
+    currentInput = '0';
+    updateDisplay();
+  }
+
+  function calculate() {
+    if (tokens.length === 0 && !justEvaluated) {
+      entrySteps.push(currentInput);
+      stepIndex = entrySteps.length - 1;
+      updateDisplay();
+      return;
+    }
+    if (justEvaluated) return;
+
+    entrySteps.push(currentInput);
+    stepIndex = entrySteps.length - 1;
+    const fullTokens = [...tokens, currentInput];
+    const displayFormula = fullTokens.map(t => t === '*' ? '×' : t === '/' ? '÷' : t === '-' ? '−' : t).join(' ') + ' =';
+
+    try {
+      const sanitized = fullTokens.join(' ');
+      const result = Function('"use strict"; return (' + sanitized + ')')();
+      const rounded = Math.round(result * 1000000) / 1000000;
+      const resStr = String(rounded);
+
+      lcdExpr.textContent = displayFormula;
+      currentInput = resStr;
+      tokens = [];
+      justEvaluated = true;
+
+      billHistory.unshift({
+        formula: displayFormula,
+        result: formatIndianNumber(resStr),
+        raw: resStr
+      });
+      renderTape();
+      updateDisplay();
+      lcdExpr.textContent = displayFormula;
+    } catch (e) {
+      currentInput = 'Error';
+      tokens = [];
+      justEvaluated = true;
+      updateDisplay();
+    }
+  }
+
+  function clearAll() {
+    currentInput = '0';
+    tokens = [];
+    entrySteps = [];
+    stepIndex = -1;
+    justEvaluated = false;
+    updateDisplay();
+  }
+
+  function stepNav(dir) {
+    if (!entrySteps.length) return;
+    stepIndex = Math.max(0, Math.min(entrySteps.length - 1, stepIndex + dir));
+    currentInput = entrySteps[stepIndex];
+    updateDisplay();
+  }
+
+  function memoryCycle() {
+    if (memoryVal === 0) {
+      memoryVal = Number(currentInput) || 0;
+    } else {
+      currentInput = String(memoryVal);
+      memoryVal = 0;
+    }
+    updateDisplay();
+  }
+
+  function toggleDrawer() {
+    document.getElementById('billDrawer').classList.toggle('open');
+  }
+
+  function switchTab(tab) {
+    const isBill = tab === 'bill';
+    document.getElementById('tabBill').classList.toggle('active', isBill);
+    document.getElementById('tabNote').classList.toggle('active', !isBill);
+    document.getElementById('tapeList').style.display = isBill ? 'flex' : 'none';
+    document.getElementById('notepadArea').style.display = isBill ? 'none' : 'block';
+  }
+
+  function renderTape() {
+    const list = document.getElementById('tapeList');
+    if (!billHistory.length) {
+      list.innerHTML = '<div style="opacity:0.6; text-align:center; margin-top:20px;">No calculations yet</div>';
+      return;
+    }
+    list.innerHTML = billHistory.map(item => `
+      <div class="tape-item" onclick="recallValue('${item.raw}')">
+        <span>${item.formula}</span>
+        <strong>${item.result}</strong>
+      </div>
+    `).join('');
+  }
+
+  function recallValue(val) {
+    currentInput = val;
+    justEvaluated = false;
+    updateDisplay();
+    if (window.innerWidth < 600) toggleDrawer();
+  }
+
+  function clearTape() {
+    billHistory = [];
+    renderTape();
+  }
+
+  function shareWhatsApp() {
+    if (!billHistory.length) return;
+    const lines = billHistory.slice().reverse().map((b, i) => `${i + 1}. ${b.formula} *${b.result}*`);
+    const text = `*DiGi Calculator Pro Receipt*\n\n` + lines.join('\n');
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  const notepadArea = document.getElementById('notepadArea');
+  notepadArea.value = localStorage.getItem('digi_calc_notes') || '';
+  notepadArea.addEventListener('input', () => {
+    localStorage.setItem('digi_calc_notes', notepadArea.value);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement === notepadArea) return;
+    const k = e.key;
+    if (/^[0-9]$/.test(k)) { e.preventDefault(); inputDigit(k); flashKey(k); }
+    else if (k === '.') { e.preventDefault(); inputDot(); flashKey('.'); }
+    else if (['+', '-', '*', '/'].includes(k)) { e.preventDefault(); inputOp(k); flashKey(k); }
+    else if (k === 'Enter' || k === '=') { e.preventDefault(); calculate(); flashKey('Enter'); }
+    else if (k === 'Backspace') { e.preventDefault(); backspace(); flashKey('Backspace'); }
+    else if (k === 'Escape' || k.toLowerCase() === 'c') { e.preventDefault(); clearAll(); flashKey('Escape'); }
+  });
+
+  function flashKey(keyAttr) {
+    const btn = document.querySelector(`.key[data-key="${keyAttr}"]`);
+    if (btn) {
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 120);
+    }
+  }
+
+  updateDisplay();
+</script>
+
+</body>
+</html>
